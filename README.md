@@ -1,6 +1,8 @@
 # 다음 세트 — 운동 기록과 다음 목표 제안
 
 헬스 초보가 세트를 기록하면 지난 기록을 보고 다음 목표 무게·횟수를 알려 주는 웹서비스.
+배포: https://next-set-tau.vercel.app (데모 계정 `demo`)
+
 프런트엔드(`public/`) + 서버(`api/`, Vercel 함수) + DB(PostgreSQL, Neon).
 
 ## 구조
