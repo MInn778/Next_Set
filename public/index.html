@@ -97,6 +97,17 @@
         <button type="button" class="link danger" id="clear-today" hidden>전체 삭제</button>
       </div>
       <ul id="today-sets" class="list"></ul>
+
+      <!-- 운동 노트: 지난 날짜 수정 화면에서만 -->
+      <form class="card note-form" id="note-form" hidden>
+        <h2>운동 노트</h2>
+        <label>제목 <input name="title" maxlength="50" placeholder="예: 가슴 + 이두"></label>
+        <label>내용 <textarea name="body" rows="3" maxlength="1000" placeholder="예: 벤치 마지막 세트에서 자세가 무너졌다"></textarea></label>
+        <label>특이사항 <textarea name="remark" rows="2" maxlength="300" placeholder="예: 오른쪽 어깨가 뻐근함, 잠을 4시간 잠"></textarea></label>
+        <p class="small muted">상담 챗봇이 최근 2주 노트를 참고해 답합니다.</p>
+        <button id="note-save">노트 저장</button>
+        <p class="small" id="note-msg" role="status"></p>
+      </form>
     </main>
 
     <!-- F5 기록 조회 -->

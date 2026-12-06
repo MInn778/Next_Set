@@ -1,11 +1,7 @@
-import { route, body, q, send, url, validWeight, validReps } from '../lib/api.js';
+import { route, body, q, send, url, validWeight, validReps, validDate } from '../lib/api.js';
 import { todayKST } from '../lib/progression.js';
 
 const validCount = c => Number.isInteger(c) && c >= 1 && c <= 10; // 운동 후 몰아서 입력
-// 빠뜨린 기록 추가: 오늘부터 1년 전까지
-const validDate = (d, today) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && d <= today &&
-  d >= new Date(Date.parse(today) - 365 * 864e5).toISOString().slice(0, 10);
-
 export default route({
   // 그날(한국 시간) 본인 세트 목록, 기록 순
   GET: async (req, res, user) => {

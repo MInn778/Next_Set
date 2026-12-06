@@ -14,11 +14,11 @@ body {
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 h2 { font-size: 1.05rem; font-weight: 700; margin: 24px 4px 10px; }
 label { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
-input, select {
+input, select, textarea {
   display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; color: var(--ink);
   border: 1px solid var(--line); border-radius: 12px; background: #fff;
 }
-input:focus, select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgb(17 24 39 / .08); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgb(17 24 39 / .08); }
 button {
   font: inherit; font-weight: 600; padding: 12px 16px; border: 0; border-radius: 12px;
   background: var(--ink); color: #fff; cursor: pointer; transition: transform .1s, opacity .15s;
@@ -188,3 +188,10 @@ details.day[open] summary::after { transform: rotate(-135deg); margin-top: 4px; 
 .day-bar b { font-size: 1.2rem; font-weight: 800; }
 .day-bar[hidden] { display: none; }
 #today-sets li.edit { display: block; }
+
+/* 운동 노트 */
+textarea { resize: vertical; line-height: 1.5; }
+.note-form h2 { margin: 0 0 12px; font-size: 1rem; }
+.note-form > p.small { margin: -4px 0 12px; }
+.day-note { margin: 0; padding: 10px 18px 12px; border-top: 1px solid var(--line); font-size: .9rem; white-space: pre-line; }
+.day-note .remark { display: block; margin-top: 6px; color: var(--red); }

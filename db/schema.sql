@@ -58,3 +58,13 @@ ALTER TABLE exercises
   ADD COLUMN IF NOT EXISTS instructions      TEXT[],
   ADD COLUMN IF NOT EXISTS images            TEXT[];
 ALTER TABLE exercises ALTER COLUMN name TYPE VARCHAR(120); -- F8: 겹치는 이름에 영어 이름을 붙이면 50자를 넘는다
+
+-- 날짜별 운동 노트: 하루 하나 (제목·내용·특이사항). 챗봇 근거로도 쓴다
+CREATE TABLE IF NOT EXISTS day_notes (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     DATE NOT NULL,
+  title   VARCHAR(50) NOT NULL DEFAULT '',
+  body    VARCHAR(1000) NOT NULL DEFAULT '',
+  remark  VARCHAR(300) NOT NULL DEFAULT '',
+  PRIMARY KEY (user_id, day)
+);

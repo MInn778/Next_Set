@@ -142,6 +142,10 @@ function openDay(date) { // 오늘 화면을 그 날짜 기록 수정 화면으�
   $('list-title').textContent = `${md(date)} 기록`;
   $('clear-today').hidden = true;
   $('set-error').textContent = '';
+  const note = notes[date] ?? {};
+  for (const k of ['title', 'body', 'remark']) $('note-form').elements[k].value = note[k] ?? '';
+  $('note-msg').textContent = '';
+  $('note-form').hidden = false;
   saveLabel();
   loadToday();
   scrollTo(0, 0);
@@ -150,6 +154,7 @@ function closeDay() {
   editDate = null;
   $('day-bar').hidden = true;
   $('goal').hidden = false;
+  $('note-form').hidden = true;
   $('list-title').textContent = '오늘 기록';
   saveLabel();
   loadToday();
@@ -182,21 +187,25 @@ const setRow = (x, s, i) => {
 };
 
 const openDays = new Set(); // 펼쳐 둔 날짜 (다시 그려도 유지)
+const notes = {}; // 날짜 → 운동 노트 (기록 탭에서 받아 둔 것)
 
 async function loadHistory() {
   const exId = $('history-exercise').value;
   const days = await api(`/api/history?days=30${exId ? `&exercise_id=${exId}` : ''}`);
+  for (const d of days) notes[d.date] = d.note;
   $('history-list').innerHTML = days.length ? days.map(d => {
-    const names = d.exercises.map(x => x.name);
+    const names = d.exercises.map(x => x.name), n = d.note;
+    const sum = n?.title ? `<b>${esc(n.title)}</b>` : esc(names.slice(0, 2).join(', ')) + (names.length > 2 ? ` 외 ${names.length - 2}` : '');
     const sets = d.exercises.reduce((n, x) => n + x.sets.length, 0);
     return `<details class="day card" data-date="${d.date}"${openDays.has(d.date) ? ' open' : ''}>
       <summary>
         <span class="day-date">${md(d.date)} <small>${WEEK[new Date(`${d.date}T00:00`).getDay()]}</small></span>
-        <span class="day-sum">${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` 외 ${names.length - 2}` : ''}</span>
+        <span class="day-sum">${sum}</span>
         <span class="day-cnt">${sets}세트</span>
       </summary>
+      ${n?.body || n?.remark ? `<p class="day-note">${esc(n.body)}${n.remark ? `<span class="remark">특이사항: ${esc(n.remark)}</span>` : ''}</p>` : ''}
       <ul class="day-list">${d.exercises.map(x => `<li><b>${esc(x.name)}</b><span class="muted">${fmtSets(x.sets)}</span></li>`).join('')}</ul>
-      <div class="day-actions"><button type="button" class="link" data-open="${d.date}">기록 수정 · 세트 추가 →</button></div>
+      <div class="day-actions"><button type="button" class="link" data-open="${d.date}">기록 수정 · 노트 →</button></div>
     </details>`;
   }).join('') : '<p class="muted">아직 기록이 없습니다</p>';
 }
@@ -205,6 +214,16 @@ $('history-list').addEventListener('toggle', e => { // toggle은 버블링되지
   if (d) e.target.open ? openDays.add(d) : openDays.delete(d);
 }, true);
 $('history-exercise').onchange = loadHistory;
+
+$('note-form').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target.elements; // form.title은 입력칸이 아니라 폼 속성이라 elements로
+  try {
+    const { note } = await api('/api/history', { method: 'PUT', body: { date: editDate, title: f.title.value, body: f.body.value, remark: f.remark.value } });
+    notes[editDate] = note;
+    $('note-msg').textContent = note ? '노트를 저장했습니다' : '노트를 지웠습니다';
+  } catch (err) { $('note-msg').textContent = err.message; }
+};
 
 $('history-list').onclick = e => { if (e.target.dataset?.open) openDay(e.target.dataset.open); };
 
