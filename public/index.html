@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>다음 세트 — 운동 기록과 다음 목표</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- F1 로그인·가입 -->
+  <main id="auth" hidden>
+    <h1>다음 세트</h1>
+    <p class="muted">기록하면 다음 목표를 알려 드려요</p>
+    <form id="auth-form" class="card">
+      <label>아이디 <input name="username" autocomplete="username" required minlength="4" maxlength="20" pattern="[a-z0-9]{4,20}" title="영문 소문자·숫자 4~20자"></label>
+      <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button type="submit" id="auth-submit">로그인</button>
+      <button type="button" class="link" id="auth-toggle">처음이세요? 회원가입</button>
+    </form>
+    <p class="muted small">평가용 데모 계정: 아이디 <b>demo</b> (비밀번호는 제출 문서 참고)</p>
+  </main>
+
+  <div id="app" hidden>
+    <header>
+      <p class="brand"><span>다음</span> 세트</p>
+      <nav>
+        <button class="tab active" data-view="today">오늘</button>
+        <button class="tab" data-view="history">기록</button>
+        <button class="tab" data-view="chat">상담</button>
+        <button class="tab" data-view="profile">내 정보</button>
+      </nav>
+    </header>
+
+    <!-- F2 세트 기록 + F3 다음 목표 -->
+    <main id="today">
+      <!-- 기록 탭에서 "기록 수정"을 누르면 이 화면을 그 날짜용으로 쓴다 -->
+      <div class="day-bar" id="day-bar" hidden>
+        <button type="button" class="link" id="day-back">← 기록</button>
+        <b id="day-title"></b>
+      </div>
+      <!-- F8 종목 고르기 -->
+      <section class="card picker">
+        <div class="picked">
+          <b id="ex-name"></b>
+          <span><button type="button" class="link" id="ex-show">동작 보기</button> · <button type="button" class="link" id="ex-change" aria-expanded="false">종목 바꾸기</button></span>
+        </div>
+        <div class="chips" id="ex-recent"></div>
+        <div id="ex-browse" hidden>
+          <div class="chips" id="ex-parts">
+            <button type="button" data-part="chest" class="on">가슴</button><button type="button" data-part="back">등</button><button type="button" data-part="shoulders">어깨</button><button type="button" data-part="arms">팔</button><button type="button" data-part="legs">하체</button><button type="button" data-part="abs">복근</button>
+          </div>
+          <input id="ex-q" type="search" placeholder="종목 검색 (예: 컬, 스쿼트)" aria-label="종목 검색">
+          <label class="check"><input type="checkbox" id="ex-all"> 중급 포함</label>
+          <ul id="ex-list" class="list"></ul>
+        </div>
+      </section>
+
+      <section class="card goal" id="goal" aria-live="polite">
+        <p class="muted" id="goal-last"></p>
+        <p class="goal-target" id="goal-target"></p>
+        <p class="small" id="goal-reason"></p>
+        <p class="small muted" id="goal-credit" hidden>시작 무게 기준: <a href="https://fitnessvolt.com/strength-standards/" target="_blank" rel="noopener">Strength Standards data by FitnessVolt</a> (CC BY 4.0)</p>
+      </section>
+
+      <form id="set-form" class="card sets-form">
+        <div class="field">
+          <label for="weight">무게(kg)</label>
+          <div class="stepper">
+            <button type="button" data-for="weight" data-d="-2.5" aria-label="무게 2.5kg 빼기">−</button>
+            <input id="weight" type="number" inputmode="decimal" min="0" max="500" step="0.5" required>
+            <button type="button" data-for="weight" data-d="2.5" aria-label="무게 2.5kg 더하기">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="reps">횟수</label>
+          <div class="stepper">
+            <button type="button" data-for="reps" data-d="-1" aria-label="횟수 1회 빼기">−</button>
+            <input id="reps" type="number" inputmode="numeric" min="1" max="100" step="1" required>
+            <button type="button" data-for="reps" data-d="1" aria-label="횟수 1회 더하기">+</button>
+          </div>
+        </div>
+        <div class="field count">
+          <label for="count">세트 수 <span class="muted small">운동 후 몰아서 적을 때</span></label>
+          <div class="stepper">
+            <button type="button" data-for="count" data-d="-1" aria-label="세트 수 1 빼기">−</button>
+            <input id="count" type="number" inputmode="numeric" min="1" max="10" step="1" value="1" required>
+            <button type="button" data-for="count" data-d="1" aria-label="세트 수 1 더하기">+</button>
+          </div>
+        </div>
+        <button type="submit" id="set-save">세트 저장</button>
+      </form>
+      <p class="error" id="set-error" role="alert"></p>
+
+      <div class="list-head">
+        <h2 id="list-title">오늘 기록</h2>
+        <button type="button" class="link danger" id="clear-today" hidden>전체 삭제</button>
+      </div>
+      <ul id="today-sets" class="list"></ul>
+    </main>
+
+    <!-- F5 기록 조회 -->
+    <main id="history" hidden>
+      <label>종목 <select id="history-exercise"><option value="">전체</option></select></label>
+      <div id="history-list"></div>
+    </main>
+    <!-- F7 운동 상담 챗봇 -->
+    <main id="chat" hidden>
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div class="chips" id="chat-examples">
+        <button type="button">오늘 뭐 할까?</button>
+        <button type="button">주 3회 루틴 짜 줘</button>
+        <button type="button">벤치프레스 자세 팁</button>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" maxlength="500" placeholder="운동에 대해 물어보세요" autocomplete="off" required>
+        <button type="submit" id="chat-send">보내기</button>
+      </form>
+      <p class="small muted">AI 답변은 참고용이에요. 통증이 있으면 전문가와 상담하세요.</p>
+    </main>
+
+    <!-- F6 내 정보 -->
+    <main id="profile" hidden>
+      <form id="profile-form" class="card">
+        <label>키(cm) <input name="height_cm" type="number" inputmode="decimal" min="100" max="250" step="0.1" required></label>
+        <label>몸무게(kg) <input name="weight_kg" type="number" inputmode="decimal" min="30" max="250" step="0.1" required></label>
+        <label>성별
+          <select name="sex" required><option value="">선택</option><option value="male">남성</option><option value="female">여성</option></select>
+        </label>
+        <label>목표
+          <select name="goal" required><option value="">선택</option><option value="strength">근력</option><option value="muscle">근비대</option><option value="fat_loss">체중 감량</option></select>
+        </label>
+        <p class="error" id="profile-error" role="alert"></p>
+        <button type="submit">저장</button>
+      </form>
+      <p class="muted small" id="profile-user"></p>
+      <button class="link" id="logout">로그아웃</button>
+    </main>
+  </div>
+
+  <!-- F8 동작 보기 -->
+  <dialog id="motion" aria-labelledby="m-name">
+    <h2 id="m-name"></h2>
+    <div class="frames"><img id="m-img0" alt=""><img id="m-img1" alt=""></div>
+    <p class="small muted" id="m-meta"></p>
+    <figure class="bodymap">
+      <svg id="m-body" viewBox="0 0 250 230" role="img"></svg>
+      <figcaption class="small"><span class="key p"></span>주동근 <span class="key s"></span>보조근</figcaption>
+    </figure>
+    <ol id="m-steps"></ol>
+    <p class="small muted">운동 데이터·사진: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (Public Domain)</p>
+    <form method="dialog"><button>닫기</button></form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
