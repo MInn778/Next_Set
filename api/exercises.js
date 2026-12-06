@@ -31,6 +31,6 @@ export default route({
         WHERE ($1::text IS NULL OR e.part = $1)
           AND ($2 = '' OR replace(e.name, ' ', '') ILIKE '%' || replace($2, ' ', '') || '%' OR e.name_en ILIKE '%' || $2 || '%')
           AND ($3 OR e.level IS DISTINCT FROM 'intermediate')
-        ORDER BY e.id <= 10 DESC, e.name LIMIT 50`, [part, text, all]));
+        ORDER BY e.id <= 10 DESC, e.name LIMIT 500`, [part, text, all]));
   },
 });

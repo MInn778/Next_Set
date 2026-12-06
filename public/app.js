@@ -336,7 +336,7 @@ async function loadList() {
   if ($('ex-all').checked) p.set('level', 'all');
   listed = await api(`/api/exercises?${p}`);
   $('ex-list').innerHTML = listed.length ? listed.map(x => `<li>
-      <button type="button" class="pick" data-id="${x.id}">${esc(x.name)} <small>${EQUIP[x.equipment] ?? ''}${x.level === 'intermediate' ? ' · 중급' : ''}</small></button>
+      <button type="button" class="pick" data-id="${x.id}">${esc(x.name)} <small>${EQUIP[x.equipment] ?? ''}${x.level === 'intermediate' ? ' · 중급' : ''}${part === 'all' && !text ? ` · ${PARTS[x.part]}` : ''}</small></button>
       <button type="button" class="link" data-motion="${x.id}">동작 보기</button></li>`).join('')
     : '<li class="muted">찾는 종목이 없어요</li>';
 }
