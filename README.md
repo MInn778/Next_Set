@@ -29,7 +29,7 @@ npm test                  # F3·F6·F8 테스트
 npm run dev               # http://localhost:3000
 ```
 
-## 배포 (Vercel + Neon, 무료)
+## 배포 (Vercel + Neon)
 
 1. Neon에서 프로젝트 생성 → Connection string 복사 (pooled)
 2. Neon에 테이블·종목 421개·데모 계정 만들기. `.env`는 로컬용으로 두고, 터미널에서만 주소를 바꿔 실행한다 (이미 있는 환경 변수가 `.env`보다 우선):
